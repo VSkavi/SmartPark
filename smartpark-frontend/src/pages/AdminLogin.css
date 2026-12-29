@@ -7,12 +7,10 @@
   justify-content: center;
   align-items: center;
   padding: 35px;
-  background: linear-gradient(
-    135deg,
-    #071b33,
-    #103c52,
-    #087e83
-  );
+  background: linear-gradient(135deg,
+      #071b33,
+      #103c52,
+      #087e83);
   font-family: "Segoe UI", Arial, sans-serif;
 }
 
@@ -41,12 +39,10 @@
   justify-content: space-between;
   padding: 55px 45px;
   color: white;
-  background: linear-gradient(
-    145deg,
-    #102f48,
-    #075b66,
-    #087e8b
-  );
+  background: linear-gradient(145deg,
+      #102f48,
+      #075b66,
+      #087e8b);
   overflow: hidden;
 }
 
@@ -321,11 +317,9 @@
   gap: 12px;
   border: none;
   border-radius: 9px;
-  background: linear-gradient(
-    100deg,
-    #087e8b,
-    #176b9a
-  );
+  background: linear-gradient(100deg,
+      #087e8b,
+      #176b9a);
   color: #ffffff;
   font-family: inherit;
   font-size: 15px;
@@ -335,11 +329,9 @@
 }
 
 .login-button:hover {
-  background: linear-gradient(
-    100deg,
-    #06636d,
-    #105477
-  );
+  background: linear-gradient(100deg,
+      #06636d,
+      #105477);
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(8, 126, 139, 0.22);
 }
@@ -467,4 +459,48 @@
     font-size: 13px;
   }
 
+}
+
+/* USER / ADMIN LOGIN SELECTOR */
+
+.login-type-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 22px 0;
+  padding: 5px;
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+.login-type {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-type.active {
+  background: #ffffff;
+  color: #087e83;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.register-link {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.register-link button {
+  border: none;
+  background: none;
+  color: #087e83;
+  font-weight: 700;
+  cursor: pointer;
 }

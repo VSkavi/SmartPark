@@ -1,12 +1,14 @@
+
 package com.smartpark.app.repository;
 
-
 import com.smartpark.app.entity.Booking;
-import org.springframework.stereotype.Repository;
 import com.smartpark.app.entity.BookingStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,10 +21,19 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     Optional<Booking> findByBookingReference(String bookingReference);
 
+    // Lock booking while generating QR to prevent duplicate QR records
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM Booking b WHERE b.id = :bookingId")
+    Optional<Booking> findByIdForUpdate(
+            @Param("bookingId") Long bookingId
+    );
+
     List<Booking> findByUserIdOrderByCreatedAtDesc(Long userId);
 
     List<Booking> findByUserIdAndBookingStatusInOrderByCreatedAtDesc(
-            Long userId, List<BookingStatus> statuses);
+            Long userId,
+            List<BookingStatus> statuses
+    );
 
     @Query("""
         SELECT COUNT(b) > 0

@@ -1,5 +1,5 @@
-package com.smartpark.app.service;
 
+package com.smartpark.app.service;
 
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDateTime;
@@ -47,7 +47,8 @@ public class QRService {
     @Transactional
     public QRResponse generateQR(Long bookingId) {
 
-        Booking booking = bookingRepository.findById(bookingId)
+        // Lock booking to prevent simultaneous QR generation.
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() ->
                         new RuntimeException("Booking not found"));
 
@@ -72,7 +73,7 @@ public class QRService {
 
         LocalDateTime now = LocalDateTime.now();
 
-        // QR expires two hours after the booking's end time.
+        // QR expires two hours after booking end time.
         LocalDateTime expiry = booking.getEndTime().plusHours(2);
 
         if (!expiry.isAfter(now)) {
@@ -81,13 +82,35 @@ public class QRService {
             );
         }
 
-        QRPass qrPass = qrRepository.findByBookingId(bookingId)
-                .orElse(new QRPass());
+        QRPass qrPass = qrRepository.findByBooking_Id(bookingId)
+                .orElse(null);
 
-        if (qrPass.getQrStatus() == QRStatus.USED) {
+        // Reuse an existing active QR pass.
+        if (qrPass != null && qrPass.getQrStatus() == QRStatus.USED) {
             throw new RuntimeException(
                     "This booking's QR code has already been used"
             );
+        }
+
+        if (qrPass != null
+                && qrPass.getQrStatus() == QRStatus.ACTIVE
+                && qrPass.getExpiryTime().isAfter(now)) {
+
+            String qrImage = generateQRCodeImage(qrPass.getQrToken());
+
+            return new QRResponse(
+                    qrPass.getId(),
+                    bookingId,
+                    qrPass.getQrToken(),
+                    qrPass.getQrStatus(),
+                    qrPass.getGeneratedAt(),
+                    qrPass.getExpiryTime(),
+                    qrImage
+            );
+        }
+
+        if (qrPass == null) {
+            qrPass = new QRPass();
         }
 
         qrPass.setBooking(booking);
@@ -111,6 +134,7 @@ public class QRService {
         );
     }
 
+    @Transactional
     public QRValidationResponse validateQR(String token) {
 
         QRPass qrPass = qrRepository.findByQrToken(token)

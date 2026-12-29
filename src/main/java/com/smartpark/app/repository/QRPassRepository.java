@@ -1,3 +1,4 @@
+
 package com.smartpark.app.repository;
 
 import java.util.Optional;
@@ -10,6 +11,5 @@ public interface QRPassRepository extends JpaRepository<QRPass, Long> {
 
     Optional<QRPass> findByQrToken(String qrToken);
 
-    Optional<QRPass> findByBookingId(Long bookingId);
+    Optional<QRPass> findByBooking_Id(Long bookingId);
 }
-
